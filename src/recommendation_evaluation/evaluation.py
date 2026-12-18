@@ -152,6 +152,7 @@ def evaluate(runs, records, *, k=20, training_counts=None):
         raise ValueError("k must be a positive integer")
     catalog = _catalog(records)
     if isinstance(runs, dict):
+        schema_version(runs.get("schema_version"), "runs schema_version")
         runs = runs.get("runs")
     if not isinstance(runs, list):
         raise ValueError("Expected a run array or runs envelope")

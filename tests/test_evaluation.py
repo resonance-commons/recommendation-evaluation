@@ -167,3 +167,14 @@ def test_novelty_requires_counts_and_cli_runs(tmp_path):
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["aggregate"]["recall_at_k"] == 1
+
+
+def test_runs_envelope_requires_a_supported_schema_major():
+    catalog = [record("a", [1, 0])]
+    runs = [{"ranked_recording_ids": ["a"], "relevant_recording_ids": ["a"]}]
+    with pytest.raises(ValueError, match="runs schema_version"):
+        evaluate({"schema_version": "2.0.0", "runs": runs}, catalog)
+    with pytest.raises(ValueError, match="runs schema_version"):
+        evaluate({"runs": runs}, catalog)
+    result = evaluate({"schema_version": "1.3.0", "runs": runs, "future_field": 42}, catalog)
+    assert result["aggregate"]["recall_at_k"] == 1
